@@ -1,0 +1,74 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { ArrowLeft } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import { latestSnapshot, parseBackup, restoreBackup } from '../../data/backup'
+import { getSettings, updateSettings } from '../../data/repository'
+import type { Character } from '../../data/schema'
+import { CharacterForm } from '../../ui/CharacterForm'
+import { InstallHint } from '../../ui/InstallHint'
+import { exportBackup } from './exportBackup'
+import { formatDate, ImportBackup } from './ImportBackup'
+
+export function SettingsPage({ character }: { character: Character }) {
+  const settings = useLiveQuery(() => getSettings())
+  const snapshot = useLiveQuery(() => latestSnapshot())
+  const [message, setMessage] = useState('')
+  const [persisted, setPersisted] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    void navigator.storage?.persisted?.().then(setPersisted)
+  }, [])
+
+  const run = async (action: () => Promise<unknown>, success: string) => {
+    try {
+      setMessage((await action()) === false ? '' : success)
+    } catch {
+      setMessage('Não deu certo. Tente de novo.')
+    }
+  }
+  if (!settings) return null
+  return (
+    <main className="mx-auto grid max-w-md gap-8 px-4 pt-[calc(20px+env(safe-area-inset-top))] pb-[calc(48px+env(safe-area-inset-bottom))]">
+      <header className="flex items-center gap-3">
+        <Link to="/" aria-label="Voltar" className="grid size-11 place-items-center bg-panel"><ArrowLeft /></Link>
+        <h1 className="text-[34px]">Ajustes</h1>
+      </header>
+      <p role="status" className={message ? 'cut bg-bone px-[18px] py-3 font-bold text-wine' : 'sr-only'}>{message}</p>
+      <InstallHint />
+      <section>
+        <h2 className="mb-3 text-[26px]">Personagem</h2>
+        <CharacterForm key={character.updatedAt} name={character.name} cape={character.cape} submitLabel="Salvar personagem" onSaved={() => setMessage('Personagem salva.')} />
+      </section>
+      <section className="grid gap-3">
+        <h2 className="text-[26px]">Backup</h2>
+        <p className="text-muted">
+          Seus dados ficam só neste aparelho. {settings.lastBackupAt ? `Último backup: ${formatDate(settings.lastBackupAt)}.` : 'Você ainda não fez nenhum backup.'}
+        </p>
+        <button className="btn w-full" onClick={() => void run(exportBackup, 'Backup criado.')}>Fazer backup</button>
+        <ImportBackup onRestored={() => setMessage('Backup restaurado.')} />
+        {snapshot && (
+          <button className="btn btn-alt w-full" onClick={() => void run(() => restoreBackup(parseBackup(snapshot.content)), 'Cópia anterior restaurada.')}>
+            Voltar à cópia de {formatDate(snapshot.createdAt)}
+          </button>
+        )}
+      </section>
+      {persisted === false && navigator.storage?.persist && (
+        <section className="grid gap-3">
+          <h2 className="text-[26px]">Proteção dos dados</h2>
+          <p className="text-muted">Peça ao navegador para não apagar seus dados quando faltar espaço.</p>
+          <button className="btn btn-alt w-full" onClick={() => void navigator.storage.persist().then((ok) => { setPersisted(ok); setMessage(ok ? 'Dados protegidos.' : 'O navegador não permitiu agora. Instalar o app costuma resolver.') })}>Proteger meus dados</button>
+        </section>
+      )}
+      <section>
+        <h2 className="mb-3 text-[26px]">Virada do dia</h2>
+        <label className="grid gap-1.5">
+          <span className="text-muted">Atividades antes desta hora contam para o dia anterior.</span>
+          <select className="field" value={settings.dayStartHour} onChange={(e) => void run(() => updateSettings({ dayStartHour: Number(e.target.value) }), 'Virada do dia salva.')}>
+            {[0, 1, 2, 3, 4, 5, 6].map((h) => <option key={h} value={h}>{h === 0 ? 'Meia-noite' : `${h}h`}</option>)}
+          </select>
+        </label>
+      </section>
+    </main>
+  )
+}
