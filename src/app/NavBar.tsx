@@ -1,17 +1,18 @@
-import { Castle, ScrollText, Settings2, type LucideIcon } from 'lucide-react'
+import { Castle, ScrollText, ShoppingBag, UserRound, type LucideIcon } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
 
-/** Personagem, Mercado e Crônicas entram aqui quando existirem. */
+/** Crônicas entra aqui quando existir. */
 const ITEMS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/', label: 'Início', icon: Castle },
   { to: '/missoes', label: 'Missões', icon: ScrollText },
-  { to: '/ajustes', label: 'Ajustes', icon: Settings2 },
+  { to: '/personagem', label: 'Personagem', icon: UserRound },
+  { to: '/mercado', label: 'Mercado', icon: ShoppingBag },
 ]
 
 export function NavBar() {
   const { pathname } = useLocation()
   // O formulário ocupa a tela toda no celular, para o teclado não disputar espaço.
-  const inForm = pathname.startsWith('/missoes/')
+  const inForm = /^\/(missoes|mercado)\/./.test(pathname)
   return (
     <nav aria-label="Principal" className={`fixed inset-x-0 bottom-0 z-10 border-line bg-[#1f1522] pb-[env(safe-area-inset-bottom)] max-md:border-t md:inset-y-0 md:right-auto md:flex md:w-26 md:flex-col md:justify-center md:gap-4 md:border-r ${inForm ? 'max-md:hidden' : 'flex'}`}>
       {ITEMS.map(({ to, label, icon: Icon }) => (

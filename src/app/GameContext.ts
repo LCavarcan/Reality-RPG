@@ -1,8 +1,17 @@
 import { createContext, useContext } from 'react'
-import type { Character, LedgerEntry, QuestCompletion, Settings } from '../data/schema'
+import type { Character, InventoryItem, LedgerEntry, QuestCompletion, Reward, Settings } from '../data/schema'
+import type { AchievementStats } from '../domain/achievements'
+import type { AttributeId } from '../domain/attributes'
 import type { DayKey } from '../domain/days'
 import type { Totals } from '../domain/progress'
 import type { QuestView } from '../domain/quests'
+
+export interface SkillOption {
+  id: string
+  name: string
+  attribute: AttributeId
+  custom: boolean
+}
 
 export interface Game {
   character: Character
@@ -12,6 +21,14 @@ export interface Game {
   ledger: LedgerEntry[]
   completions: QuestCompletion[]
   quests: QuestView[]
+  /** Básicas e criadas por você. */
+  skills: SkillOption[]
+  rewards: Reward[]
+  /** Do resgate mais recente ao mais antigo. */
+  inventory: InventoryItem[]
+  stats: AchievementStats
+  /** Conquista → momento do desbloqueio. */
+  unlocks: Map<string, number>
 }
 
 export const GameContext = createContext<Game | null>(null)

@@ -68,14 +68,17 @@ Cada fase termina com testes dos fluxos no tamanho de celular, documentação em
 - **Animações em CSS**, sem a biblioteca Motion: as celebrações atuais não precisam dela.
 - **Grandes objetivos:** as etapas dividem 60% do XP e a última paga o restante. A soma é sempre a da dificuldade.
 - **Dois atributos** dividem o XP igualmente; o primeiro escolhido é a categoria.
-- **Habilidade da missão** já pode ser escolhida e acumula XP desde agora; a tela de habilidades chega na fase 4.
+- **Habilidades:** cada atributo tem as básicas e aceita criadas por você, até 8 no total. Todas começam abertas e contam a partir do primeiro XP.
+- **Conquistas:** 29, sendo 4 ocultas, definidas em `src/domain/achievements.ts`. Depois de ganhas, não se perdem. A exceção é desfazer a conclusão que as liberou.
+- **Recompensas:** podem exigir um nível mínimo. O resgate pode ser desfeito enquanto o item não for usado, e mudar o preço não altera resgates antigos.
+- **Saldo negativo:** desfazer uma missão depois de gastar as moedas dela pode deixar o saldo abaixo de zero; as próximas missões o recompõem.
 - **Excluir uma missão** só a arquiva: histórico e XP continuam.
-- **Navegação:** cada aba aparece quando a tela dela existe. Até lá, Ajustes ocupa um lugar na barra.
+- **Navegação:** cada aba aparece quando a tela dela existe. Falta Crônicas, na fase 5. Ajustes fica no topo do Início.
 
 ## Andamento
 - [x] 1. Design
 - [x] 2. Fundação
 - [x] 3. Ciclo central
-- [ ] 4. Progressão
+- [x] 4. Progressão
 - [ ] 5. Evolução
 - [ ] 6. Entrega

@@ -1,5 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { ArrowLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { latestSnapshot, parseBackup, restoreBackup } from '../../data/backup'
 import { getSettings, updateSettings } from '../../data/repository'
 import type { Character } from '../../data/schema'
@@ -31,6 +33,7 @@ export function SettingsPage({ character }: { character: Character }) {
   return (
     <main className="mx-auto grid max-w-md gap-8 px-4 pt-[calc(20px+env(safe-area-inset-top))] pb-[calc(110px+env(safe-area-inset-bottom))]">
       <header className="flex items-center gap-3">
+        <Link to="/" aria-label="Voltar" className="grid size-11 place-items-center bg-panel"><ArrowLeft /></Link>
         <h1 className="text-[34px]">Ajustes</h1>
       </header>
       <p role="status" className={message ? 'cut bg-bone px-[18px] py-3 font-bold text-wine' : 'sr-only'}>{message}</p>

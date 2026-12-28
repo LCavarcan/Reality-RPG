@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useGame } from '../../app/GameContext'
-import { completeQuest, undoCompletion, type CompletionResult } from '../../data/quests'
+import { undoCompletionAndUnlocks, unlockEarned } from '../../data/achievements'
+import { completeQuest, type CompletionResult } from '../../data/quests'
 import type { QuestView } from '../../domain/quests'
+import { AchievementBanner } from './AchievementBanner'
 import { LevelUp } from './LevelUp'
 
 interface Toast {
@@ -20,18 +22,29 @@ export const useCelebration = () => useContext(CelebrationContext)!
 const TOAST_MS = 3000
 const UNDO_TOAST_MS = 6000
 const LEVEL_UP_DELAY_MS = 800
+/** Depois da subida de nível, para as duas celebrações não disputarem a tela. */
+const ACHIEVEMENT_DELAY_MS = 1100
 /** Um toque duplo acidental não pode concluir e desfazer em seguida. */
 const REPEAT_GUARD_MS = 700
 
 export function CelebrationProvider({ children }: { children: ReactNode }) {
-  const { today, completions } = useGame()
+  const { today, completions, inventory, unlocks, ledger } = useGame()
   const [toast, setToast] = useState<Toast | null>(null)
   const [flights, setFlights] = useState<{ id: number; xp: number; top: number; right: number }[]>([])
   const [levelUps, setLevelUps] = useState<NonNullable<CompletionResult['levelUp']>[]>([])
+  const [unlocked, setUnlocked] = useState<string[]>([])
+  const [pendingLevelUps, setPendingLevelUps] = useState(0)
   const counter = useRef(0)
   const lastTap = useRef(new Map<string, number>())
 
   const notify = useCallback<Celebration['notify']>((text, undo) => setToast({ id: ++counter.current, text, undo }), [])
+
+  // Vale também para o que já tinha sido feito antes de as conquistas existirem.
+  useEffect(() => {
+    unlockEarned().then((ids) => {
+      if (ids.length > 0) setTimeout(() => setUnlocked((all) => [...all, ...ids]), ACHIEVEMENT_DELAY_MS)
+    }, () => {})
+  }, [completions.length, ledger.length, inventory.length])
 
   useEffect(() => {
     if (!toast) return
@@ -50,7 +63,7 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
         const last = completions
           .filter((c) => c.id.startsWith(`${quest.seriesId}:`) && (stepId ? c.stepId === stepId : quest.steps.length > 0 || c.period === view.period))
           .sort((a, b) => b.completedAt - a.completedAt)[0]
-        if (last && (await undoCompletion(last.id))) notify('Conclusão desfeita')
+        if (last && (await undoCompletionAndUnlocks(last.id))) notify('Conclusão desfeita')
         return
       }
       const result = await completeQuest(quest.id, today, stepId)
@@ -59,14 +72,20 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
       const id = ++counter.current
       setFlights((all) => [...all, { id, xp, top: box.top, right: Math.max(12, document.documentElement.clientWidth - box.right) }])
       setTimeout(() => setFlights((all) => all.filter((f) => f.id !== id)), 1300)
-      notify(`+${xp} XP e +${coins} moedas`, () => undoCompletion(result.completionId))
+      notify(`+${xp} XP e +${coins} moedas`, () => undoCompletionAndUnlocks(result.completionId))
       const { levelUp } = result
-      if (levelUp) setTimeout(() => setLevelUps((all) => [...all, levelUp]), LEVEL_UP_DELAY_MS)
+      if (levelUp) {
+        setPendingLevelUps((n) => n + 1)
+        setTimeout(() => { setPendingLevelUps((n) => n - 1); setLevelUps((all) => [...all, levelUp]) }, LEVEL_UP_DELAY_MS)
+      }
     } catch {
       notify('Não foi possível salvar. Tente de novo.')
     }
   }, [completions, notify, today])
 
+  const closeBanner = useCallback(() => setUnlocked([]), [])
+  // Quem desfez a conclusão não deve ver a conquista que saiu junto.
+  const announced = useMemo(() => unlocked.filter((id) => unlocks.has(id)), [unlocked, unlocks])
   const value = useMemo(() => ({ notify, toggle }), [notify, toggle])
   return (
     <CelebrationContext value={value}>
@@ -84,6 +103,7 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
           </div>
         )}
       </div>
+      <div role="status">{announced.length > 0 && levelUps.length === 0 && pendingLevelUps === 0 && <AchievementBanner key={announced.join()} ids={announced} onClose={closeBanner} />}</div>
       {levelUps[0] && <LevelUp key={levelUps[0].level} {...levelUps[0]} onClose={() => setLevelUps((all) => all.slice(1))} />}
     </CelebrationContext>
   )

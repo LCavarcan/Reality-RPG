@@ -15,3 +15,20 @@ export function currentStreak(activeDays: Iterable<DayKey>, today: DayKey, restW
   }
   return count
 }
+
+/** Maior sequência já alcançada, com a mesma regra dos dias de descanso. */
+export function bestStreak(activeDays: Iterable<DayKey>, restWeekdays: number[] = []): number {
+  let best = 0
+  let count = 0
+  let previous: DayKey | null = null
+  for (const day of [...new Set(activeDays)].sort()) {
+    let linked = previous !== null
+    if (previous) {
+      for (let gap = addDays(previous, 1); gap < day && linked; gap = addDays(gap, 1)) linked = restWeekdays.includes(weekdayOf(gap))
+    }
+    count = linked ? count + 1 : 1
+    best = Math.max(best, count)
+    previous = day
+  }
+  return best
+}

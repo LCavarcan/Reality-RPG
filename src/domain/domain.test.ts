@@ -4,7 +4,7 @@ import { addDays, dayKey, weekKey } from './days'
 import { chapterOf, levelFromXp, xpToNext } from './leveling'
 import { computeTotals } from './progress'
 import { expectedPeriods, periodKey } from './recurrence'
-import { currentStreak } from './streak'
+import { bestStreak, currentStreak } from './streak'
 
 describe('níveis', () => {
   it('começa no nível 1 e nunca fica abaixo dele', () => {
@@ -82,6 +82,12 @@ describe('sequência', () => {
   it('pausa em dias de descanso', () => {
     expect(currentStreak(['2026-12-26', '2026-12-28'], '2026-12-28', [0])).toBe(2)
     expect(currentStreak(['2026-12-26', '2026-12-28'], '2026-12-28')).toBe(1)
+  })
+  it('guarda o recorde, contando só dias ativos', () => {
+    const days = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-10', '2026-12-12']
+    expect(bestStreak(days)).toBe(3)
+    expect(bestStreak(['2026-12-26', '2026-12-28'], [0])).toBe(2)
+    expect(bestStreak([])).toBe(0)
   })
   it('é zero sem atividade', () => expect(currentStreak([], '2026-12-28')).toBe(0))
 })

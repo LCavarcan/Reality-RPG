@@ -6,7 +6,6 @@ import { archiveQuest, createQuest, unarchiveQuest, updateQuest, type QuestInput
 import { ATTRIBUTE_IDS, ATTRIBUTES, type AttributeId } from '../../domain/attributes'
 import { DIFFICULTIES, DIFFICULTY_IDS } from '../../domain/balance'
 import { QUEST_TYPE_IDS, QUEST_TYPES, type QuestView } from '../../domain/quests'
-import { BASE_SKILLS } from '../../domain/skills'
 import { ATTRIBUTE_ICONS } from '../../ui/attributeIcons'
 import { useCelebration } from '../celebration/CelebrationProvider'
 
@@ -38,7 +37,7 @@ function initialInput(view: QuestView | undefined, type: string | null): QuestIn
 }
 
 function QuestForm({ view }: { view?: QuestView }) {
-  const { today } = useGame()
+  const { today, skills: allSkills } = useGame()
   const { notify } = useCelebration()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -47,7 +46,7 @@ function QuestForm({ view }: { view?: QuestView }) {
   const set = (changes: Partial<QuestInput>) => { setInput((old) => ({ ...old, ...changes })); setError('') }
   const quest = view?.quest
   const finite = input.type === 'single' || input.type === 'epic'
-  const skills = input.attributes.flatMap((a) => BASE_SKILLS[a])
+  const skills = input.attributes.flatMap((a) => allSkills.filter((s) => s.attribute === a))
   // Mexer nas etapas de um objetivo já concluído mudaria o que ele pagou.
   const canEditSteps = input.type === 'epic' && !view?.done
 
@@ -55,7 +54,7 @@ function QuestForm({ view }: { view?: QuestView }) {
     const has = input.attributes.includes(attribute)
     if (!has && input.attributes.length === 2) return setError('Escolha no máximo dois atributos.')
     const attributes = has ? input.attributes.filter((a) => a !== attribute) : [...input.attributes, attribute]
-    const keepSkill = attributes.some((a) => BASE_SKILLS[a].some((s) => s.id === input.skillId))
+    const keepSkill = allSkills.some((s) => s.id === input.skillId && attributes.includes(s.attribute))
     set({ attributes, skillId: keepSkill ? input.skillId : null })
   }
   const validate = (value: QuestInput) => {

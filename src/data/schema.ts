@@ -73,7 +73,7 @@ export const ledgerSchema = record.extend({
 export const skillSchema = record.extend({ name: z.string().min(1), attribute: z.enum(ATTRIBUTE_IDS), parentId: z.string().nullable(), custom: z.boolean() })
 export const skillUnlockSchema = record.extend({ unlockedAt: timestamp })
 export const achievementUnlockSchema = record.extend({ unlockedAt: timestamp })
-export const rewardSchema = record.extend({ name: z.string().min(1), description: z.string(), cost: z.number().int().positive(), icon: z.string() })
+export const rewardSchema = record.extend({ name: z.string().min(1), description: z.string(), cost: z.number().int().positive(), icon: z.string(), minLevel: z.number().int().min(1).default(1), createdAt: timestamp })
 export const inventoryItemSchema = record.extend({
   rewardId: z.string(),
   name: z.string(),

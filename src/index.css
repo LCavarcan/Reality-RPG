@@ -80,3 +80,10 @@ select.field {
 @keyframes fly { to { transform: translateY(-90px); opacity: 0; } }
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 @keyframes pop { from { transform: scale(0.3); opacity: 0; } }
+
+@layer components {
+  .diamond { display: grid; place-items: center; line-height: 1; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .medal { display: grid; flex: none; place-items: center; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .drop { animation: drop 0.35s cubic-bezier(0.2, 1.3, 0.4, 1); }
+}
+@keyframes drop { from { transform: translateY(-120%); } }
