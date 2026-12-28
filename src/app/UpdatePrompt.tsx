@@ -15,7 +15,7 @@ export function UpdatePrompt() {
   })
   if (!needRefresh) return null
   return (
-    <div role="status" className="cut fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md flex-wrap items-center gap-x-3 bg-bone py-2 pr-2 pl-[18px] font-bold text-wine">
+    <div role="status" className="cut fixed inset-x-3 top-[calc(12px+env(safe-area-inset-top))] z-20 mx-auto flex max-w-md flex-wrap items-center gap-x-3 bg-bone py-2 pr-2 pl-[18px] font-bold text-wine">
       <span className="flex-1">Há uma versão nova.</span>
       <button className="min-h-11 px-3" onClick={() => setNeedRefresh(false)}>Depois</button>
       <button className="min-h-11 px-3 font-extrabold underline underline-offset-4" onClick={() => void updateServiceWorker(true)}>Atualizar</button>

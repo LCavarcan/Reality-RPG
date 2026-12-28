@@ -14,3 +14,6 @@ export const LEVEL_EXPONENT = 1.3
 export const LEVEL_BASE = { character: 80, attribute: 30, skill: 20 } as const
 
 export const LEVELS_PER_CHAPTER = 10
+
+/** Num grande objetivo, esta parte do XP é dividida entre as etapas; o resto é o bônus final. */
+export const EPIC_STEPS_SHARE = 0.6

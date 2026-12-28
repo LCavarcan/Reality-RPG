@@ -62,3 +62,21 @@ select.field {
   padding-right: 40px;
   background: var(--color-night) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9b9bd' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 20px;
 }
+
+@layer components {
+  .seal { position: relative; display: grid; place-items: center; width: 54px; height: 54px; flex: none; background: var(--color-line); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .seal::before { content: ''; position: absolute; inset: 3px; background: var(--color-raised); clip-path: inherit; transition: background 0.25s; }
+  .seal > svg { position: relative; opacity: 0.4; }
+  .seal[aria-pressed='true'], .seal[aria-pressed='true']::before { background: var(--color-ember); }
+  .seal[aria-pressed='true'] > svg { opacity: 1; color: var(--color-wine); stroke-width: 3; }
+  .seal:focus-visible { outline: none; background: var(--color-bone); }
+  .chip { display: inline-flex; min-height: 44px; cursor: pointer; align-items: center; gap: 7px; padding: 0 16px; background: var(--color-panel); color: var(--color-muted); font-weight: 700; white-space: nowrap; }
+  .chip:has(:checked), .chip[aria-pressed='true'] { background: var(--color-bone); color: var(--color-wine); }
+  .chip:has(:focus-visible) { outline: 3px solid var(--color-ember); }
+  .fly { position: fixed; z-index: 30; pointer-events: none; font: 700 28px/1 var(--font-title); color: var(--color-ember); text-shadow: 0 2px 0 var(--color-night); animation: fly 1.2s ease-out forwards; }
+  .rise { animation: rise 0.25s ease-out; }
+  .pop { animation: pop 0.7s cubic-bezier(0.2, 1.6, 0.4, 1); }
+}
+@keyframes fly { to { transform: translateY(-90px); opacity: 0; } }
+@keyframes rise { from { transform: translateY(40px); opacity: 0; } }
+@keyframes pop { from { transform: scale(0.3); opacity: 0; } }

@@ -64,10 +64,18 @@ Cada fase termina com testes dos fluxos no tamanho de celular, documentação em
 - GitHub Pages com repositório público, iPhone como aparelho principal, commits como `LCavarcan`, ritmo de níveis e divisão entre MVP e v1.1.
 - Design aprovado: veja `design/design-system.md`.
 
+## Decisões tomadas no desenvolvimento
+- **Animações em CSS**, sem a biblioteca Motion: as celebrações atuais não precisam dela.
+- **Grandes objetivos:** as etapas dividem 60% do XP e a última paga o restante. A soma é sempre a da dificuldade.
+- **Dois atributos** dividem o XP igualmente; o primeiro escolhido é a categoria.
+- **Habilidade da missão** já pode ser escolhida e acumula XP desde agora; a tela de habilidades chega na fase 4.
+- **Excluir uma missão** só a arquiva: histórico e XP continuam.
+- **Navegação:** cada aba aparece quando a tela dela existe. Até lá, Ajustes ocupa um lugar na barra.
+
 ## Andamento
 - [x] 1. Design
 - [x] 2. Fundação
-- [ ] 3. Ciclo central
+- [x] 3. Ciclo central
 - [ ] 4. Progressão
 - [ ] 5. Evolução
 - [ ] 6. Entrega
