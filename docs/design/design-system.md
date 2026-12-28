@@ -8,9 +8,9 @@ A personagem viaja por uma terra ao entardecer, rumo a uma torre. A torre cresce
 
 ## Navegação
 
-Cinco abas fixas embaixo no celular e em coluna à esquerda a partir de 900 px.
+Cinco abas fixas embaixo no celular e em coluna à esquerda a partir de 768 px.
 
-- **Início:** cena, nível, XP, missões de hoje, semana, atributos, próximos desbloqueios, conquistas recentes. O botão no topo direito abre o guia de estilo no protótipo e abrirá Ajustes no app.
+- **Início:** cena, nível, XP, missões de hoje, semana, atributos, próximos desbloqueios, conquistas recentes. O botão no topo direito abre Ajustes (no protótipo, o guia de estilo).
 - **Missões:** filtro pelos cinco tipos e botão Criar.
 - **Personagem:** Atributos, Habilidades, Conquistas.
 - **Mercado:** Loja, Inventário, Resgates.
@@ -43,7 +43,7 @@ A paleta dos atributos passou no validador de daltonismo e contraste sobre o Pai
 
 ## Momentos
 
-- **Concluir missão:** 1 toque; o selo acende, o XP sobe do botão, a barra avança e um aviso oferece Desfazer por 6 s.
+- **Concluir missão:** 1 toque; o selo acende, o XP sobe do botão, a barra avança e um aviso oferece Desfazer por 6 s. Som opcional, ligado em Ajustes.
 - **Subir de nível:** tela cheia, com o novo nível e o que mudou.
 - **Conquista:** aviso que não interrompe.
 - As celebrações entram em fila, para nunca se sobreporem.

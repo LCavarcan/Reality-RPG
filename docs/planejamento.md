@@ -85,4 +85,5 @@ Cada fase termina com testes dos fluxos no tamanho de celular, documentação em
 - [x] 3. Ciclo central
 - [x] 4. Progressão
 - [x] 5. Evolução
-- [ ] 6. Entrega
+- [x] 6. Entrega (versão 1.0.0)
+- [ ] v1.1

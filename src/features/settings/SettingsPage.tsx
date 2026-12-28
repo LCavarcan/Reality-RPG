@@ -91,6 +91,7 @@ export function SettingsPage({ character }: { character: Character }) {
           ))}
         </div>
       </section>
+      <p className="text-[15px] text-muted">Versão {__APP_VERSION__}, de {new Date(__BUILD_TIME__).toLocaleDateString('pt-BR')}</p>
     </main>
   )
 }
