@@ -10,8 +10,9 @@ import { useCelebration } from '../celebration/CelebrationProvider'
 
 export function QuestCard({ view }: { view: QuestView }) {
   const { today } = useGame()
-  const { toggle } = useCelebration()
-  const { quest, done, doneSteps, reward } = view
+  const { toggle, justDone } = useCelebration()
+  const { quest, doneSteps, reward } = view
+  const done = view.done || justDone === quest.id
   const rank = DIFFICULTY_IDS.indexOf(quest.difficulty)
   const steps = quest.steps.length
   const next = quest.steps.find((s) => s.id === view.nextStepId)

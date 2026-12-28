@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { db as defaultDb, type GameDatabase } from './db'
 import { TABLE_NAMES, tableSchemas, type TableName } from './schema'
 

@@ -7,6 +7,7 @@ import { getSettings, updateSettings } from '../../data/repository'
 import type { Character } from '../../data/schema'
 import { CharacterForm } from '../../ui/CharacterForm'
 import { InstallHint } from '../../ui/InstallHint'
+import { playNotes, prepareSound } from '../../ui/sound'
 import { exportBackup } from './exportBackup'
 import { formatDate, ImportBackup } from './ImportBackup'
 
@@ -62,6 +63,13 @@ export function SettingsPage({ character }: { character: Character }) {
           <button className="btn btn-alt w-full" onClick={() => void navigator.storage.persist().then((ok) => { setPersisted(ok); setMessage(ok ? 'Dados protegidos.' : 'O navegador não permitiu agora. Instalar o app costuma resolver.') })}>Proteger meus dados</button>
         </section>
       )}
+      <section>
+        <h2 className="mb-3 text-[26px]">Som</h2>
+        <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4">
+          <span className="text-muted">Tocar ao concluir missões e subir de nível. No iPhone, respeita o modo silencioso.</span>
+          <input type="checkbox" className="size-7 shrink-0 accent-bone" aria-label="Som" checked={settings.sound} onChange={(e) => { const sound = e.target.checked; if (sound) { prepareSound(); playNotes('quest') } void run(() => updateSettings({ sound }), sound ? 'Som ligado.' : 'Som desligado.') }} />
+        </label>
+      </section>
       <section>
         <h2 className="mb-3 text-[26px]">Virada do dia</h2>
         <label className="grid gap-1.5">

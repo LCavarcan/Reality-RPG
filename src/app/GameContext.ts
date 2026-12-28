@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Character, InventoryItem, LedgerEntry, QuestCompletion, Reward, Settings } from '../data/schema'
+import type { Character, InventoryItem, LedgerEntry, Quest, QuestCompletion, Reward, Settings } from '../data/schema'
 import type { AchievementStats } from '../domain/achievements'
 import type { AttributeId } from '../domain/attributes'
 import type { DayKey } from '../domain/days'
@@ -21,6 +21,8 @@ export interface Game {
   ledger: LedgerEntry[]
   completions: QuestCompletion[]
   quests: QuestView[]
+  /** Todas as versões, inclusive arquivadas. */
+  allQuests: Quest[]
   /** Básicas e criadas por você. */
   skills: SkillOption[]
   rewards: Reward[]

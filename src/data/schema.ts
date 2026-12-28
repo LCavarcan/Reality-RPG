@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { ATTRIBUTE_IDS } from '../domain/attributes'
 import { DIFFICULTY_IDS } from '../domain/balance'
 
@@ -86,6 +86,7 @@ export const settingsSchema = record.extend({
   dayStartHour: z.number().int().min(0).max(6),
   restWeekdays: z.array(weekday),
   lastBackupAt: timestamp.nullable(),
+  sound: z.boolean().default(false),
 })
 
 export const tableSchemas = {

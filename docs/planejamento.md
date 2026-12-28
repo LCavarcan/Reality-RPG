@@ -6,7 +6,7 @@ App 100% local: arquivos estáticos em hospedagem gratuita, dados só no aparelh
 - **Progressão: livro-razão de eventos (recomendado).** Cada ganho de XP ou moedas vira um registro permanente, e níveis e gráficos são calculados a partir dele. Guardar só totais seria mais simples, mas perderia o histórico e dificultaria desfazer ações e sincronizar.
 - **Banco: IndexedDB com Dexie.** `localStorage` é limitado demais; SQLite no navegador é mais pesado e desnecessário aqui.
 - **Hospedagem: GitHub Pages (decidido)**, no repositório que já existe, `LCavarcan/Reality-RPG`. No plano grátis, ele precisa ser público: o código fica visível, seus dados não. Trocar de hospedagem depois muda o endereço e exige migrar os dados por backup.
-- **Gráficos: Recharts**, carregado só na tela de estatísticas. Radar e barras de XP serão SVG próprio, para ter cara de jogo.
+- **Gráficos próprios** em SVG e CSS, sem biblioteca (a proposta inicial era Recharts; veja abaixo).
 - **Stack:** React, TypeScript, Vite, Tailwind, React Router (hash), vite-plugin-pwa, Motion (animações), Zod (valida backups), Vitest e Playwright. Fontes e ícones vão embutidos no app.
 
 ## Módulos
@@ -73,12 +73,16 @@ Cada fase termina com testes dos fluxos no tamanho de celular, documentação em
 - **Recompensas:** podem exigir um nível mínimo. O resgate pode ser desfeito enquanto o item não for usado, e mudar o preço não altera resgates antigos.
 - **Saldo negativo:** desfazer uma missão depois de gastar as moedas dela pode deixar o saldo abaixo de zero; as próximas missões o recompõem.
 - **Excluir uma missão** só a arquiva: histórico e XP continuam.
-- **Navegação:** cada aba aparece quando a tela dela existe. Falta Crônicas, na fase 5. Ajustes fica no topo do Início.
+- **Navegação:** cada aba aparece quando a tela dela existe. Ajustes fica no topo do Início.
+- **Sem Recharts:** os gráficos necessários são poucos e simples. Feitos no app, ficam leves, seguem o visual do jogo e funcionam por toque e teclado.
+- **Taxa de conclusão:** só missões que se repetem. O dia, a semana e o mês atuais entram depois de concluídos.
+- **Som** opcional, desligado por padrão e gerado no aparelho.
+- **Desempenho:** medido com 7.300 conclusões (dois anos) e processador 4x mais lento. O aviso de XP aparece cerca de 0,1 s após o toque, e o app abre em cerca de 1,1 s.
 
 ## Andamento
 - [x] 1. Design
 - [x] 2. Fundação
 - [x] 3. Ciclo central
 - [x] 4. Progressão
-- [ ] 5. Evolução
+- [x] 5. Evolução
 - [ ] 6. Entrega

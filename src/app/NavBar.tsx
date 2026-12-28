@@ -1,12 +1,12 @@
-import { Castle, ScrollText, ShoppingBag, UserRound, type LucideIcon } from 'lucide-react'
+import { ChartNoAxesColumn, Castle, ScrollText, ShoppingBag, UserRound, type LucideIcon } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
 
-/** Crônicas entra aqui quando existir. */
 const ITEMS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/', label: 'Início', icon: Castle },
   { to: '/missoes', label: 'Missões', icon: ScrollText },
   { to: '/personagem', label: 'Personagem', icon: UserRound },
   { to: '/mercado', label: 'Mercado', icon: ShoppingBag },
+  { to: '/cronicas', label: 'Crônicas', icon: ChartNoAxesColumn },
 ]
 
 export function NavBar() {

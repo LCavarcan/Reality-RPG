@@ -2,7 +2,7 @@ import { ATTRIBUTE_IDS, splitXp, type AttributeId, type AttributeWeights } from 
 import type { Difficulty } from '../domain/balance'
 import { addDays, type DayKey } from '../domain/days'
 import { levelFromXp } from '../domain/leveling'
-import type { Totals } from '../domain/progress'
+import { computeTotals, type Totals } from '../domain/progress'
 import { completionId, viewQuest, type QuestType, type Reward } from '../domain/quests'
 import type { Recurrence } from '../domain/recurrence'
 import { db as defaultDb, type GameDatabase } from './db'
@@ -91,6 +91,14 @@ const activeCompletions = async (seriesId: string, db: GameDatabase) =>
       .map((c) => [c.id, c]),
   )
 
+/** Evita reler o histórico inteiro só para somar o que acabou de entrar. */
+const plus = (totals: Totals, gain: LedgerEntry): Totals => {
+  const added = computeTotals([gain])
+  const attributes = { ...totals.attributes }
+  for (const id of ATTRIBUTE_IDS) attributes[id] += added.attributes[id]
+  return { ...totals, xp: totals.xp + added.xp, attributes }
+}
+
 const levelUpBetween = (before: Totals, after: Totals): CompletionResult['levelUp'] => {
   const level = levelFromXp(after.xp).level
   if (level <= levelFromXp(before.xp).level) return null
@@ -101,9 +109,12 @@ const levelUpBetween = (before: Totals, after: Totals): CompletionResult['levelU
   return { level, attributes }
 }
 
-/** Devolve null se não havia nada a concluir (ex.: toque repetido). */
+/**
+ * Devolve null se não havia nada a concluir (ex.: toque repetido).
+ * Quem já tem os totais pode passá-los: servem só para detectar a subida de nível.
+ */
 export async function completeQuest(
-  questId: string, today: DayKey, stepId: string | null = null, db: GameDatabase = defaultDb,
+  questId: string, today: DayKey, stepId: string | null = null, db: GameDatabase = defaultDb, knownTotals?: Totals,
 ): Promise<CompletionResult | null> {
   return db.transaction('rw', db.quests, db.questCompletions, db.ledger, async () => {
     const quest = await db.quests.get(questId)
@@ -113,7 +124,7 @@ export async function completeQuest(
     const step = quest.steps.length > 0 ? (stepId ?? view.nextStepId) : null
     if (step && (view.doneSteps.has(step) || !quest.steps.some((s) => s.id === step))) return null
 
-    const before = await getTotals(db)
+    const before = knownTotals ?? (await getTotals(db))
     const now = Date.now()
     const id = completionId(quest.seriesId, view.period, step)
     const completion: QuestCompletion = {
@@ -122,14 +133,15 @@ export async function completeQuest(
       difficulty: quest.difficulty, xp: view.reward.xp, coins: view.reward.coins, updatedAt: now, deletedAt: null,
     }
     await db.questCompletions.put(completion)
-    await db.ledger.add({
+    const gain: LedgerEntry = {
       id: crypto.randomUUID(), kind: 'gain', xp: view.reward.xp, coins: view.reward.coins,
       attributes: splitXp(view.reward.xp, quest.attributes), skillId: quest.skillId,
       sourceType: 'quest', sourceId: id, day: today, at: now, updatedAt: now, deletedAt: null,
-    })
+    }
+    await db.ledger.add(gain)
     const finished = quest.recurrence.kind === 'none' && (!step || view.doneSteps.size + 1 === quest.steps.length)
     if (finished) await db.quests.update(questId, { status: 'completed', updatedAt: now })
-    return { completionId: id, reward: view.reward, levelUp: levelUpBetween(before, await getTotals(db)) }
+    return { completionId: id, reward: view.reward, levelUp: levelUpBetween(before, plus(before, gain)) }
   })
 }
 

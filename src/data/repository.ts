@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dayStartHour: 3,
   restWeekdays: [],
   lastBackupAt: null,
+  sound: false,
   updatedAt: 0,
   deletedAt: null,
 }
@@ -35,11 +36,12 @@ export async function saveCharacter(input: { name: string; cape: CapeId }, db: G
 }
 
 export async function getSettings(db: GameDatabase = defaultDb): Promise<Settings> {
-  return (await db.settings.get(SETTINGS_ID)) ?? DEFAULT_SETTINGS
+  // Ajustes criados em versões novas do app faltam nos dados já gravados.
+  return { ...DEFAULT_SETTINGS, ...(await db.settings.get(SETTINGS_ID)) }
 }
 
 export async function updateSettings(
-  changes: Partial<Pick<Settings, 'dayStartHour' | 'restWeekdays' | 'lastBackupAt'>>,
+  changes: Partial<Pick<Settings, 'dayStartHour' | 'restWeekdays' | 'lastBackupAt' | 'sound'>>,
   db: GameDatabase = defaultDb,
 ) {
   await db.transaction('rw', db.settings, async () => {
